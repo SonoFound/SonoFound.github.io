@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f0f8f4"/>
+  <rect x="50" y="50" width="700" height="400" fill="#ffffff" stroke="#cccccc" stroke-width="2"/>
+  <circle cx="200" cy="180" r="60" fill="#34a853" opacity="0.5"/>
+  <rect x="300" y="120" width="160" height="120" rx="10" fill="#1a73e8" opacity="0.6"/>
+  <path d="M 500 350 L 620 220 L 700 300" fill="none" stroke="#fbbc05" stroke-width="14" stroke-linecap="round"/>
+  <text x="400" y="240" font-family="sans-serif" font-size="28" fill="#888" text-anchor="middle">Gallery 2</text>
+</svg>
