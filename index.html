@@ -1,330 +1,169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SonoFound</title>
-  <!-- 标签页图标 -->
-  <link rel="icon" type="image/x-icon" href="./src/favicon.ico">
-  <!-- Inter 字体 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 17px;
-      line-height: 1.8;
-      color: #1f2937;
-      background: #f3f4f8;
-      padding: 28px 16px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ===== 固定背景层（磨砂底）===== */
-    /* 默认用柔和渐变模拟 LGM 的虚化背景 */
-    .fixed-background {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(ellipse at 15% 20%, rgba(190,205,255,0.55) 0%, transparent 55%),
-        radial-gradient(ellipse at 85% 15%, rgba(255,215,235,0.5) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 85%, rgba(255,235,200,0.5) 0%, transparent 55%),
-        radial-gradient(ellipse at 18% 85%, rgba(190,245,255,0.5) 0%, transparent 55%),
-        linear-gradient(135deg, #eef2ff, #faf5ff 40%, #fdf2f8 100%);
-    }
-    /* 想换成自己的背景图：把上面注释掉，用下面这行（图放 src/ 目录） */
-    /* .fixed-background {
-      background-image: url("./src/background.jpg");
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-    } */
-
-    /* ===== 磨砂玻璃容器（LGM glass-container 同款）===== */
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.68);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      border-radius: 16px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
-      padding: 48px 56px;
-    }
-
-    /* Logo 顶部 */
-    .header-logo {
-      text-align: center;
-      margin-bottom: 36px;
-    }
-    .header-logo img {
-      max-width: 560px;
-      width: 100%;
-      height: auto;
-    }
-
-    /* 导航（毛玻璃半透明） */
-    nav {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.75);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      margin: -48px -56px 48px -56px;
-      padding: 16px 0;
-      border-bottom: 1px solid rgba(0,0,0,0.06);
-      border-radius: 16px 16px 0 0;
-      z-index: 100;
-    }
-    nav ul {
-      display: flex;
-      gap: 40px;
-      list-style: none;
-      justify-content: center;
-    }
-    nav a {
-      text-decoration: none;
-      color: #374151;
-      font-weight: 500;
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-      position: relative;
-    }
-    nav a::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -5px;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, #4f8cff, #7b5cff);
-      border-radius: 2px;
-      transition: width 0.25s ease;
-    }
-    nav a:hover::after {
-      width: 100%;
-    }
-    nav a:hover {
-      color: #111827;
-    }
-
-    /* ===== 章节：非透明白色卡片 ===== */
-    section {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 30px 36px;
-      margin-bottom: 28px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      scroll-margin-top: 100px;
-    }
-
-    /* 标题区（保持毛玻璃容器内，不卡片化） */
-    .header-wrap {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-    .authors {
-      font-size: 1.1rem;
-      font-weight: 500;
-      color: #111827;
-      margin-bottom: 8px;
-    }
-    .affiliation {
-      color: #6b7280;
-      margin-bottom: 28px;
-    }
-
-    /* 胶囊按钮 */
-    .btn-group {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 28px;
-      border-radius: 999px;
-      background: #111827;
-      color: #ffffff;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      border: 1px solid #111827;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-    .btn:hover {
-      background: #ffffff;
-      color: #111827;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(17,24,39,0.15);
-    }
-
-    /* 小标题：渐变下划小条 */
-    h2 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 18px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #f0f1f3;
-      position: relative;
-    }
-    h2::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -2px;
-      width: 56px;
-      height: 2px;
-      background: linear-gradient(90deg, #4f8cff, #7b5cff);
-    }
-    p {
-      margin-bottom: 1em;
-      text-align: justify;
-      color: #374151;
-    }
-    .img-placeholder {
-      width: 100%;
-      height: 420px;
-      background: #f3f4f6;
-      border: 1px dashed #d1d5db;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #9ca3af;
-      margin: 20px 0;
-      border-radius: 8px;
-    }
-    pre {
-      background: #f9fafb;
-      padding: 20px;
-      overflow-x: auto;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-
-    /* 回到顶部 */
-    #backToTop {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 1px solid #e5e7eb;
-      background: #ffffff;
-      color: #111827;
-      font-size: 22px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      z-index: 999;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      transition: all 0.2s ease;
-    }
-    #backToTop:hover {
-      background: #111827;
-      color: #fff;
-      transform: translateY(-2px);
-    }
-
-    /* 移动端 */
-    @media (max-width: 768px) {
-      body { padding: 14px 10px; }
-      .container { padding: 24px 18px; }
-      nav { margin: -24px -18px 32px -18px; }
-      nav ul { gap: 22px; overflow-x: auto; }
-      section { padding: 22px 18px; }
-      #backToTop { bottom: 16px; right: 16px; }
-      .header-logo img { max-width: 100%; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SonoFound: a clinically inspired, coarse-to-fine ultrasound foundation model evaluated across image acquisition and interpretation.">
+<meta name="theme-color" content="#0c302e">
+<title>SonoFound | A workflow-aligned ultrasound foundation model</title>
+<link rel="icon" href="./src/favicon.ico">
+<style>
+:root{--ink:#122b2a;--muted:#536968;--teal:#126b61;--teal2:#0c514a;--mint:#d9eee6;--paper:#f8f9f6;--line:#dbe5de;--blue:#3c647e;--soft:#eef4f4;--white:#fff;--max:1160px;--radius:20px}
+[hidden]{display:none!important}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--paper);-webkit-font-smoothing:antialiased}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}button{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid #c49a57;outline-offset:4px}img{display:block;max-width:100%}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.14;letter-spacing:-.035em}h2{font-size:clamp(29px,4vw,42px);font-weight:650}h3{font-size:23px;font-weight:650}.shell{max-width:var(--max);margin:auto;padding:0 28px}.nav{position:sticky;top:0;z-index:20;background:rgba(248,249,246,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:72px}.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:22px;color:var(--ink);letter-spacing:-.7px}.brand img{max-width:155px;max-height:40px;object-fit:contain}.brand-text{display:none}.navlinks{display:flex;align-items:center;gap:26px;font-size:14px;font-weight:550}.navlinks a{color:#344d4b;white-space:nowrap}.navlinks a:last-child{background:var(--ink);color:white;border-radius:7px;padding:8px 14px}.nav-toggle{display:none;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink)}
+.hero{padding:66px 0 44px;position:relative;background:radial-gradient(ellipse at 90% 3%,#dceee3 0,transparent 57%),linear-gradient(180deg,#f8f9f6,#f8f9f6)}.hero-grid{display:grid;grid-template-columns:1.14fr .86fr;align-items:center;gap:44px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--teal);margin-bottom:15px}.hero h1{font-size:clamp(40px,5.05vw,64px);font-weight:660;max-width:780px;letter-spacing:-.053em}.hero h1 span{color:var(--teal)}.lede{font-size:19px;line-height:1.65;color:var(--muted);max-width:750px;margin-top:20px}.authors{font-size:15px;line-height:1.9;margin-top:26px;max-width:900px}.authors strong{font-weight:600}.note{font-size:12px;color:var(--muted);margin-top:8px}.affils{margin-top:10px}.affils summary{cursor:pointer;color:var(--teal);font-size:13px;font-weight:650}.affils ol{font-size:12px;color:var(--muted);padding-left:22px}.affils li{margin-top:5px}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border-radius:8px;font-size:14px;line-height:1.35;font-weight:650;border:1px solid var(--teal);background:white;color:var(--teal);transition:transform .15s,background .15s}.btn:hover{text-decoration:none;transform:translateY(-1px);background:var(--mint)}.btn.primary{background:var(--teal);color:white}.btn.primary:hover{background:var(--teal2)}.btn.subtle{border-color:var(--line);color:var(--ink);background:transparent}
+.hero-visual{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 23px 22px;box-shadow:0 22px 64px #2856400e}.hero-visual .eyebrow{letter-spacing:.1em}.stage{border:1px solid var(--line);border-radius:13px;padding:18px 17px;background:#f5f9f6}.stage + .stage{margin-top:10px}.stage strong{font-size:20px;line-height:1.25}.stage p{font-size:13px;color:var(--muted);line-height:1.5;margin-top:6px}.stage.strong{background:#e5f1e9;border-color:#a5c8b7}.arrow{text-align:center;color:var(--teal);font-size:23px;line-height:1.4}.encoder{background:var(--teal2);color:white;border-radius:12px;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px}.encoder strong{font-size:22px;letter-spacing:-.04em}.encoder small{color:#cee8df;font-size:12px}.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.outcome{border:1px solid var(--line);border-radius:10px;padding:13px 10px;font-weight:650;text-align:center;font-size:13px;background:#f7f9f7}.outcome:last-child{background:#f1f5f7;color:#315e78}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:52px;padding:25px 0;gap:0}.metric{padding:0 23px;border-right:1px solid var(--line)}.metric:first-child{padding-left:0}.metric:last-child{border-right:0}.metric b{display:block;font-size:clamp(26px,3.1vw,39px);font-weight:670;line-height:1.12;letter-spacing:-.045em;color:var(--teal2);font-variant-numeric:tabular-nums}.metric span{display:block;font-size:13px;color:var(--muted);margin-top:7px;line-height:1.4}.section{padding:65px 0;border-bottom:1px solid var(--line)}.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:24px}.section-heading p{max-width:560px;color:var(--muted);font-size:15px}.section-lede{max-width:930px;color:var(--muted);font-size:17px;margin-top:16px;line-height:1.75}.figure-wrap{margin-top:30px;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:18px}.figure-wrap a{display:block}.figure-wrap img{width:100%;height:auto;border-radius:7px}.figure-wrap figcaption{color:var(--muted);font-size:13px;line-height:1.5;padding:12px 5px 0;display:flex;justify-content:space-between;gap:18px}.figure-fallback{padding:28px;border:1px dashed var(--line);margin:auto;text-align:center}.figure-fallback a{display:inline}
+.data-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:22px}.data-card{background:white;border:1px solid var(--line);border-radius:14px;padding:21px 23px}.data-card h3{font-size:18px;letter-spacing:-.02em}.data-card .data-val{font-size:32px;font-weight:700;letter-spacing:-.035em;color:var(--teal);line-height:1.2;margin:10px 0 3px}.data-card p{font-size:14px;color:var(--muted)}.split{display:flex;height:9px;border-radius:12px;overflow:hidden;background:#dce8df;margin:17px 0 8px}.split span{background:#3b8b78}.split-label{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);line-height:1.4}
+.benchmarks{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:26px}.bench{border:1px solid var(--line);background:white;border-radius:14px;padding:24px;display:flex;flex-direction:column;min-height:232px}.bench h3{font-size:19px;letter-spacing:-.02em}.bench strong{font-size:40px;color:var(--teal2);letter-spacing:-.045em;line-height:1.2;margin-top:16px;display:block}.bench small{font-size:12px;color:var(--muted)}.bench p{font-size:14px;color:var(--muted);margin-top:10px}.bench a{font-size:13px;font-weight:650;margin-top:auto;padding-top:16px}.muted{font-size:13px;color:var(--muted);line-height:1.6;margin-top:14px}
+.clinical{background:#102f2d;color:white;border-bottom:none}.clinical .eyebrow{color:#a8d6c3}.clinical .section-heading p,.clinical .section-lede{color:#c7d9d4}.studies{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}.study{background:#fff;color:var(--ink);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}.study-top{padding:26px 26px 18px}.study-tag{font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--teal);margin-bottom:10px}.study.reader .study-tag{color:var(--blue)}.study h3{font-size:26px;line-height:1.2}.study-meta{font-size:14px;color:var(--muted);margin-top:9px}.study-metric{display:flex;align-items:baseline;gap:9px;margin-top:22px}.study-metric strong{font-size:47px;font-weight:695;color:var(--teal);line-height:1;letter-spacing:-.055em}.study.reader .study-metric strong{color:var(--blue)}.study-metric span{font-size:15px;color:var(--muted)}.study-label{font-weight:600;margin-top:7px;font-size:15px}.study-ci{font-size:12px;color:var(--muted);margin-top:5px}.study-chart{padding:19px 26px 22px;border-top:1px solid #e1e9e2;flex:1}.chart-title{font-size:14px;font-weight:650;margin-bottom:12px}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:12px}.legend span{display:flex;align-items:center;gap:5px}.swatch{width:11px;height:10px;border-radius:2px;background:#b8ceca;display:inline-block}.swatch.assisted{background:#2a8c78}.reader .swatch.assisted{background:#517d98}.bar-row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:7px;margin:12px 0}.bar-name{color:#435957;font-size:12px;line-height:1.25}.bars{display:grid;gap:4px;position:relative;padding-right:33px}.bar-track{height:19px;display:flex;align-items:center;position:relative;border-left:1px solid #dce5df;background:repeating-linear-gradient(to right,transparent,transparent calc(25% - 1px),#e9eeeb calc(25% - 1px),#e9eeeb 25%)}.bar{width:var(--v);height:100%;background:#b8ceca;border-radius:0 3px 3px 0;min-width:1px;position:relative}.bar.assisted{background:#2a8c78}.reader .bar.assisted{background:#517d98}.bar-value{position:absolute;left:calc(var(--v) + 4px);font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}.bar-track[style] .bar-value{left:auto}.chart-axis{margin-right:33px;margin-left:111px;display:flex;justify-content:space-between;color:#788c86;font-size:10px}.chart-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}.study-footer{padding:15px 26px 20px;border-top:1px solid #e1e9e2;font-size:13px;color:#445955;background:#f5f8f5}.study-footer strong{color:var(--teal2)}.reader .study-footer strong{color:var(--blue)}.clinical-scope{margin-top:19px;font-size:13px;color:#c6dcd3;line-height:1.65;max-width:1060px}.resources-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:25px}.resource{background:white;border:1px solid var(--line);border-radius:14px;padding:24px}.resource h3{font-size:19px}.resource p{color:var(--muted);font-size:14px;line-height:1.6;margin-top:9px}.resource .btn{margin-top:17px}.datasets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.datasets a{font-size:12px;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 10px}.citation-box{position:relative;background:#152f30;color:#e3f4ee;border-radius:12px;padding:20px;margin-top:22px}.citation-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;padding-right:48px}.copy{position:absolute;top:12px;right:12px;display:inline-block;border:1px solid #87aba3;background:transparent;color:white;border-radius:6px;font-size:12px;padding:5px 10px;cursor:pointer}.copy:hover{background:#385953}.foot{padding:27px 0 38px;color:#657975;font-size:13px}.foot-inner{display:flex;justify-content:space-between;gap:12px;align-items:center}.foot a{font-weight:600}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:24px}.hero{padding-top:40px}.hero-visual{max-width:none;display:none}.navlinks{gap:14px}.studies{grid-template-columns:1fr}.section-heading{display:block}.section-heading p{margin-top:12px}.bar-row{grid-template-columns:115px 1fr}.chart-axis{margin-left:122px}.hero h1{max-width:850px}.bench{padding:18px}.bench strong{font-size:35px}.metric{padding:0 15px}.figure-wrap figcaption{display:block}}
+@media(max-width:630px){.shell{padding:0 17px}.nav-inner{min-height:61px;flex-wrap:wrap}.nav-toggle{display:block}.navlinks{display:none;width:100%;padding:0 0 13px;flex-direction:column;gap:10px;align-items:flex-start}.navlinks.open{display:flex}.navlinks a:last-child{padding:7px 10px}.hero{padding-top:34px;padding-bottom:28px}.hero h1{font-size:39px}.lede{font-size:16px}.authors{font-size:13px;margin-top:19px}.buttons{margin-top:22px}.metrics{grid-template-columns:repeat(2,1fr);row-gap:21px;margin-top:34px;padding:19px 0}.metric:nth-child(2){border-right:0}.metric:nth-child(3){padding-left:0}.metric b{font-size:29px}.metric span{font-size:11px}.section{padding:43px 0}.data-grid,.benchmarks,.resources-grid{grid-template-columns:1fr}.bench{min-height:0}.study-top,.study-chart,.study-footer{padding-left:18px;padding-right:18px}.study h3{font-size:23px}.study-metric strong{font-size:40px}.bar-row{grid-template-columns:89px 1fr}.chart-axis{margin-left:96px}.figure-wrap{padding:8px}.figure-wrap figcaption{font-size:11px}.foot-inner{display:block}.citation-box pre{padding-right:0;padding-top:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-
-<!-- 固定磨砂背景层 -->
-<div class="fixed-background"></div>
-
-<div class="container">
-  <nav>
-    <ul>
-      <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#method">Method</a></li>
-      <li><a href="#results">Results</a></li>
-      <li><a href="#citation">Citation</a></li>
-    </ul>
-  </nav>
-
-  <!-- Logo（放在最上方） -->
-  <div class="header-logo">
-    <img src="./src/logo_noBackground.png" alt="SonoFound Logo">
-  </div>
-
-  <div class="header-wrap">
-    <div class="authors">Author 1, Author 2, Author 3</div>
-    <div class="affiliation">Your Institution</div>
-    <div class="btn-group">
-      <a class="btn" href="#">Paper</a>
-      <a class="btn" href="#">arXiv</a>
-      <a class="btn" href="#">Code</a>
-      <a class="btn" href="#">Supplementary</a>
-    </div>
-  </div>
-
-  <section id="abstract">
-    <h2>Abstract</h2>
-    <p>
-      Replace your abstract text here. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      Phasellus eget nisi in nisl placerat consectetur. Donec id felis sit amet erat ultricies mollis.
-    </p>
-  </section>
-
-  <section id="method">
-    <h2>Method</h2>
-    <div class="img-placeholder">Method Figure Placeholder</div>
-    <p>Describe your method here.</p>
-  </section>
-
-  <section id="results">
-    <h2>Results</h2>
-    <div class="img-placeholder">Results Figure Placeholder</div>
-    <p>Show your experimental results and comparisons.</p>
-  </section>
-
-  <section id="citation">
-    <h2>BibTeX</h2>
-    <pre>
-@article{sonofound2026,
-  title={SonoFound: ...},
-  author={XXX and XXX},
-  journal={},
-  year={2026}
-}</pre>
-  </section>
+<header class="nav"><div class="shell nav-inner">
+<a class="brand" href="#top" aria-label="SonoFound home"><img src="./src/logo_noBackground.png" alt="SonoFound" onerror="this.hidden=true;this.nextElementSibling.style.display='inline'"><span class="brand-text">SonoFound</span></a>
+<button class="nav-toggle" aria-expanded="false" aria-controls="navigation">Menu</button>
+<nav id="navigation" class="navlinks" aria-label="Project sections"><a href="#method">Method</a><a href="#benchmarks">Benchmarks</a><a href="#clinical">Clinical studies</a><a href="#resources">Resources</a><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US" target="_blank" rel="noopener">GitHub ↗</a></nav>
+</div></header>
+<main id="top">
+<div class="hero"><div class="shell">
+<div class="hero-grid">
+<div>
+<p class="eyebrow">Ultrasound foundation model</p>
+<h1>A workflow-aligned foundation model for <span>reducing operator variability</span> in ultrasound acquisition and interpretation</h1>
+<p class="lede">Access to ultrasound does not necessarily translate into access to ultrasound expertise. SonoFound connects clinically inspired representation learning with AI assistance at two complementary stages of the ultrasound workflow.</p>
+<div class="authors"><strong>Jiansong Zhang</strong><sup>1,3,†</sup>, <strong>Yongjian Chen</strong><sup>2,†</sup>, <strong>Shunlan Liu</strong><sup>2,†</sup>, Yanli Wang<sup>2</sup>, Jie Wang<sup>4</sup>, Yongji Wu<sup>3</sup>, Guisong Liu<sup>5</sup>, Xiaoling Luo<sup>1</sup>, Bingtian Dong<sup>6</sup>, Huiping Lyu<sup>7</sup>, Ying Zhang<sup>8</sup>, Yongxiang He<sup>9</sup>, Jian Lin<sup>10</sup>, Xiuming Wu<sup>11</sup>, Yaning Han<sup>12</sup>, <strong>Guorong Lyu</strong><sup>2,*</sup>, and <strong>Linlin Shen</strong><sup>1,3,*</sup></div>
+<div class="note">† Equal contribution &nbsp; · &nbsp; * Corresponding authors</div>
+<details class="affils"><summary>Author affiliations</summary><ol>
+<li>School of Computer Science &amp; Software Engineering, Shenzhen University, Shenzhen, China</li>
+<li>Department of Ultrasound, Second Affiliated Hospital of Fujian Medical University, Quanzhou, China</li>
+<li>Computer Vision Institute, School of Artificial Intelligence, Shenzhen University, Shenzhen, China</li>
+<li>School of Computer Science, University of Nottingham Ningbo China, Ningbo, China</li>
+<li>State Key Laboratory of Digital Medical Engineering, Southeast University, Nanjing, China</li>
+<li>Department of Ultrasound, First Affiliated Hospital of Anhui Medical University, Hefei, China</li>
+<li>Department of Ultrasound, Nan'an City Hospital, Nan'an, China</li>
+<li>Clinical Immunology Department, First Affiliated Hospital of Air Force Medical University, Xi'an, China</li>
+<li>Department of Ultrasound, Shishi City Hospital, Shishi, China</li>
+<li>Department of Ultrasound, Jinjiang Municipal Hospital, Shanghai Sixth People's Hospital Fujian Campus, Jinjiang, China</li>
+<li>Department of Ultrasound, First Hospital of Quanzhou affiliated to Fujian Medical University, Quanzhou, China</li>
+<li>Department of Pharmacology, School of Medicine, Southern University of Science and Technology, Shenzhen, China</li>
+</ol></details>
+<div class="buttons">
+<a class="btn primary" href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US" target="_blank" rel="noopener">Source code ↗</a>
+<a class="btn" href="https://drive.google.com/drive/folders/1owCttbnll0-ZjNrG45d3bejOHww0k4js?usp=sharing" target="_blank" rel="noopener">Model weights ↓</a>
+<a class="btn subtle" href="#clinical">Clinical evidence ↓</a>
 </div>
-
-<button id="backToTop">↑</button>
+</div>
+<aside class="hero-visual" aria-label="SonoFound learning and evaluation pipeline">
+<p class="eyebrow">From anatomical context to clinical detail</p>
+<div class="stage"><strong>Coarse anatomical learning</strong><p>Organ-level representations · 15 categories<br>328,468 pretraining images</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="stage strong"><strong>Fine-grained learning</strong><p>Standard-plane and diagnostic representations · 28 categories<br>105,309 pretraining images</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="encoder"><strong>SonoFound</strong><small>11.9M parameters<br>Self-supervised encoder</small></div>
+<div class="outcomes"><div class="outcome">Image acquisition</div><div class="outcome">Image interpretation</div></div>
+</aside>
+</div>
+<div class="metrics" aria-label="Key study metrics">
+<div class="metric"><b>510,239</b><span>Ultrasound images in the curated corpora</span></div>
+<div class="metric"><b>11.9M</b><span>Visual encoder parameters</span></div>
+<div class="metric"><b>12</b><span>Downstream benchmarks</span></div>
+<div class="metric"><b>2</b><span>Complementary multicentre clinical studies</span></div>
+</div>
+</div></div>
+<section id="method" class="section"><div class="shell">
+<p class="eyebrow">Method</p><h2>Learning ultrasound from coarse to fine</h2>
+<p class="section-lede">Sonographers establish broad anatomical context before refining the probe position to obtain diagnostically relevant views. SonoFound translates this hierarchy into a two-stage self-supervised curriculum, progressing from organ-level ultrasound images to fine-grained standard-plane and diagnostic images. This curriculum is implemented over structured image collections, rather than patient-level scanning trajectories.</p>
+<figure class="figure-wrap"><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/blob/main/assets/figure1.png" target="_blank" rel="noopener" aria-label="View the full-resolution SonoFound framework figure">
+<img id="framework-image" src="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/blob/main/assets/figure1.png?raw=true" alt="SonoFound framework: clinical coarse-to-fine progression, dataset organization, sequential pretraining, downstream adaptation and complementary clinical evaluations" loading="lazy" onerror="this.hidden=true;document.getElementById('figure-fallback').hidden=false"></a>
+<div id="figure-fallback" class="figure-fallback" hidden>View the framework figure in the <a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/blob/main/assets/figure1.png" target="_blank" rel="noopener">official repository ↗</a>.</div>
+<figcaption><span>Overview of the hierarchical pretraining curriculum, downstream adaptation and clinical evaluation.</span><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/blob/main/assets/figure1.png" target="_blank" rel="noopener">Full-resolution figure ↗</a></figcaption></figure>
+<div class="data-grid">
+<article class="data-card"><h3>Coarse Ultrasound Dataset (CUD)</h3><div class="data-val">389,885</div><p>Ultrasound images across 15 organ-level categories, derived from RadImageNet.</p><div class="split" aria-hidden="true"><span style="width:84.25%"></span></div><div class="split-label"><span>328,468 pretraining</span><span>61,417 held-out evaluation</span></div></article>
+<article class="data-card"><h3>Fine Ultrasound Dataset (FUD)</h3><div class="data-val">120,354</div><p>Multicentre ultrasound images across 28 standard-plane and diagnostic categories.</p><div class="split" aria-hidden="true"><span style="width:87.5%"></span></div><div class="split-label"><span>105,309 pretraining</span><span>15,045 held-out evaluation</span></div></article>
+</div>
+<p class="muted">433,777 images were used for self-supervised pretraining and 76,462 images were held out for representation evaluation.</p>
+</div></section>
+<section id="benchmarks" class="section"><div class="shell">
+<div class="section-heading"><div><p class="eyebrow">Representation and transfer</p><h2>One encoder. Diverse tasks.</h2></div><p>Across seven public datasets, SonoFound was evaluated on classification, anatomical segmentation and enhancement, including limited-annotation settings.</p></div>
+<div class="benchmarks">
+<article class="bench"><h3>Classification</h3><strong>90.1%</strong><small>Macro accuracy across 2 benchmarks</small><p>Breast lesion classification and fetal brain ultrasound classification.</p><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/tree/main/Downstream/Classification" target="_blank" rel="noopener">Classification code ↗</a></article>
+<article class="bench"><h3>Segmentation</h3><strong>90.8%</strong><small>Macro Dice score across 5 benchmarks</small><p>Thyroid, breast, colon, fetal abdomen and neck nerve.</p><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/tree/main/Downstream/Segmentation" target="_blank" rel="noopener">Segmentation code ↗</a></article>
+<article class="bench"><h3>Image enhancement</h3><strong>0.505</strong><small>Macro SSIM across 5 benchmarks</small><p>Thyroid, carotid, liver, kidney and breast; a representation-fidelity probe.</p><a href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US/tree/main/Downstream/Generation" target="_blank" rel="noopener">Enhancement code ↗</a></article>
+</div>
+<p class="muted">Reported task-family averages use distinct metrics and should not be compared directly with each other. Enhancement is investigated as a representation stress test, not as a validated diagnostic intervention.</p>
+</div></section>
+<section id="clinical" class="section clinical"><div class="shell">
+<div class="section-heading"><div><p class="eyebrow">Multicentre clinical evaluation</p><h2>Beyond model accuracy, toward more consistent ultrasound practice</h2></div></div>
+<p class="section-lede">Two complementary crossover studies examine whether SonoFound assistance can improve human performance during image acquisition and feature interpretation, with particular attention to differences in clinical experience.</p>
+<div class="studies">
+<article class="study">
+<div class="study-top"><p class="study-tag">Prospective randomized crossover study</p><h3>Liver standard-plane acquisition</h3><p class="study-meta">300 participants · 42 operators · 3 clinical centres</p><div class="study-metric"><strong>+20.7</strong><span>percentage points</span></div><p class="study-label">Qualified standard-plane acquisition</p><p class="study-ci">95% CI, 18.6–22.8 percentage points</p></div>
+<div class="study-chart"><div class="chart-title">Qualified-plane acquisition by centre</div><div class="legend"><span><i class="swatch"></i>Human only</span><span><i class="swatch assisted"></i>SonoFound-assisted</span></div>
+<div class="bar-row"><span class="bar-name">Centre A</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:65.5%"></div><span class="bar-value" style="--v:65.5%">65.5%</span></div><div class="bar-track"><div class="bar assisted" style="--v:83.9%"></div><span class="bar-value" style="--v:83.9%">83.9%</span></div></div></div>
+<div class="bar-row"><span class="bar-name">Centre B</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:59.8%"></div><span class="bar-value" style="--v:59.8%">59.8%</span></div><div class="bar-track"><div class="bar assisted" style="--v:83.8%"></div><span class="bar-value" style="--v:83.8%">83.8%</span></div></div></div>
+<div class="bar-row"><span class="bar-name">Centre C</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:67.8%"></div><span class="bar-value" style="--v:67.8%">67.8%</span></div><div class="bar-track"><div class="bar assisted" style="--v:87.6%"></div><span class="bar-value" style="--v:87.6%">87.6%</span></div></div></div>
+<div class="chart-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+<p class="chart-note">13 predefined liver standard planes, assessed by blinded expert consensus.</p></div>
+<div class="study-footer"><strong>3.1 minutes shorter</strong> per examination on average (95% CI, 2.9–3.3 min). Trial registration: ChiCTR2500099680.</div>
+</article>
+<article class="study reader">
+<div class="study-top"><p class="study-tag">Retrospective crossover reader study</p><h3>Thyroid feature interpretation</h3><p class="study-meta">632 pathology-confirmed nodules · 32 readers · 4 external centres</p><div class="study-metric"><strong>+28.8</strong><span>percentage points</span></div><p class="study-label">All-five-feature ACR TI-RADS exact match</p><p class="study-ci">95% CI, 25.2–32.3 percentage points</p></div>
+<div class="study-chart"><div class="chart-title">Observed exact-match rate by reader experience</div><div class="legend"><span><i class="swatch"></i>Unaided</span><span><i class="swatch assisted"></i>SonoFound-assisted</span></div>
+<div class="bar-row"><span class="bar-name">Newly graduated</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:12.2%"></div><span class="bar-value" style="--v:12.2%">12.2%</span></div><div class="bar-track"><div class="bar assisted" style="--v:46.6%"></div><span class="bar-value" style="--v:46.6%">46.6%</span></div></div></div>
+<div class="bar-row"><span class="bar-name">Junior</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:21.8%"></div><span class="bar-value" style="--v:21.8%">21.8%</span></div><div class="bar-track"><div class="bar assisted" style="--v:49.3%"></div><span class="bar-value" style="--v:49.3%">49.3%</span></div></div></div>
+<div class="bar-row"><span class="bar-name">Intermediate</span><div class="bars"><div class="bar-track"><div class="bar" style="--v:31.2%"></div><span class="bar-value" style="--v:31.2%">31.2%</span></div><div class="bar-track"><div class="bar assisted" style="--v:50.2%"></div><span class="bar-value" style="--v:50.2%">50.2%</span></div></div></div>
+<div class="chart-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+<p class="chart-note">Five features evaluated against a pathology-informed expert-consensus reference.</p></div>
+<div class="study-footer"><strong>19.1 → 3.6 percentage points</strong> observed performance gap between newly graduated and intermediate readers. All 32 readers improved.</div>
+</article>
+</div>
+<p class="clinical-scope">Clinical scope: the prospective acquisition study recruited routine health-examination participants without known liver-related conditions; the interpretation study evaluated feature-level agreement on retrospectively selected pathology-confirmed nodules. These studies assess acquisition quality and interpretation performance, not downstream patient health outcomes. Clinical comparisons evaluate SonoFound assistance versus unaided practice, not the causal effect of different pretraining curricula.</p>
+</div></section>
+<section id="resources" class="section"><div class="shell">
+<p class="eyebrow">Reproducibility</p><h2>Explore the research resources</h2>
+<div class="resources-grid">
+<article class="resource"><h3>Implementation and documentation</h3><p>Pretraining, downstream adaptation, inference and preprocessing instructions are maintained in the official code repository.</p><a class="btn primary" href="https://github.com/JsongZhang/fC2F-WorkFlow-VFM4US" target="_blank" rel="noopener">Open repository ↗</a></article>
+<article class="resource"><h3>Pretrained checkpoints</h3><p>Coarse-grained, fine-grained and coarse-to-fine SonoFound weights are available through the checkpoint repository.</p><a class="btn" href="https://drive.google.com/drive/folders/1owCttbnll0-ZjNrG45d3bejOHww0k4js?usp=sharing" target="_blank" rel="noopener">Download checkpoints ↓</a></article>
+</div>
+<h3 style="margin-top:30px">Public benchmark datasets</h3><div class="datasets">
+<a href="https://www.radimagenet.com/" target="_blank" rel="noopener">RadImageNet (CUD) ↗</a>
+<a href="https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset" target="_blank" rel="noopener">BUSI ↗</a>
+<a href="https://zenodo.org/records/3904280" target="_blank" rel="noopener">FetalBrainUS ↗</a>
+<a href="https://github.com/haifangong/TRFE-Net-for-thyroid-nodule-segmentation" target="_blank" rel="noopener">TN3K ↗</a>
+<a href="https://github.com/wwu-mmll/c-trus" target="_blank" rel="noopener">C-TRUS ↗</a>
+<a href="https://data.mendeley.com/datasets/4gcpm9dsc3/1" target="_blank" rel="noopener">FetusUS ↗</a>
+<a href="https://www.kaggle.com/competitions/ultrasound-nerve-segmentation" target="_blank" rel="noopener">NerveUS ↗</a>
+<a href="https://zenodo.org/records/7841250" target="_blank" rel="noopener">US-Enhance ↗</a>
+</div>
+<p class="muted">Individual-level fine-grained pretraining and clinical study data are subject to institutional ethics and patient confidentiality requirements. Requests for de-identified data should be directed to the corresponding authors and are subject to institutional approvals and applicable data-use agreements.</p>
+<p class="muted"><strong>Intended use:</strong> SonoFound is a research model for ultrasound representation learning and the investigation of AI-assisted workflows, not a substitute for medical judgement or an independently validated clinical diagnostic system.</p>
+</div></section>
+<section id="citation" class="section"><div class="shell">
+<p class="eyebrow">Citation and contact</p><h2>Cite SonoFound</h2>
+<p class="section-lede">Please use the following provisional citation for the unpublished manuscript.</p>
+<div class="citation-box"><button class="copy" type="button" id="copy-citation">Copy</button><pre id="bibtex">@unpublished{zhang2026sonofound,
+  title = {A workflow-aligned foundation model for reducing operator variability
+           in ultrasound acquisition and interpretation},
+  author = {Zhang, Jiansong and Chen, Yongjian and Liu, Shunlan and Wang, Yanli
+            and Wang, Jie and Wu, Yongji and Liu, Guisong and Luo, Xiaoling
+            and Dong, Bingtian and Lyu, Huiping and Zhang, Ying and He, Yongxiang
+            and Lin, Jian and Wu, Xiuming and Han, Yaning and Lyu, Guorong
+            and Shen, Linlin},
+  year = {2026},
+  note = {Unpublished manuscript}
+}</pre></div>
+<p class="muted">For research inquiries: <a href="mailto:lgr-feus@sina.com">Guorong Lyu</a> · <a href="mailto:llshen@szu.edu.cn">Linlin Shen</a>.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="shell foot-inner"><div>© 2026 SonoFound authors</div><a href="#top">Back to top ↑</a></div></footer>
 <script>
-  const backBtn = document.getElementById('backToTop');
-  window.addEventListener('scroll', () => {
-    backBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
-  });
-  backBtn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+const toggle=document.querySelector('.nav-toggle'),nav=document.querySelector('.navlinks');
+toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open))});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
+document.getElementById('copy-citation').addEventListener('click',async function(){const code=document.getElementById('bibtex').textContent;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code)}else{const input=document.createElement('textarea');input.value=code;document.body.appendChild(input);input.select();if(!document.execCommand('copy')) throw new Error('Copy unavailable');input.remove()}this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1700)}catch{this.textContent='Select text to copy'}});
 </script>
-
 </body>
 </html>
